@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Withdraw - Win Go</title>
+    <link rel="stylesheet" href="withdraw_style.css">
+</head>
+<body>
+    <div class="withdraw-container">
+        <div class="header">Withdrawal</div>
+        
+        <div class="balance-info">
+            <p>Withdrawal Balance</p>
+            <h1 id="total-balance">₹0.00</h1>
+        </div>
+
+        <div class="input-group">
+            <label>Amount (₹100 - ₹50000)</label>
+            <input type="number" id="withdraw-amount" placeholder="मिनिमम ₹100 डालें">
+        </div>
+
+        <div class="input-group">
+            <label>Bank Account / UPI ID</label>
+            <input type="text" id="bank-details" placeholder="UPI ID या खाता संख्या लिखें">
+        </div>
+
+        <div class="input-group">
+            <label>IFSC Code (बैंक के लिए ज़रूरी)</label>
+            <input type="text" id="ifsc-code" placeholder="UPI के लिए खाली छोड़ें">
+        </div>
+
+        <div class="rules">
+            <p>• विड्रॉल का समय: 10:00 AM - 10:00 PM</p>
+            <p>• विड्रॉल 1 से 24 घंटे में आ जाएगा।</p>
+        </div>
+
+        <button class="withdraw-btn" onclick="requestWithdraw()">Withdrawal</button>
+    </div>
+
+    <script src="withdraw_script.js"></script>
+</body>
+</html>

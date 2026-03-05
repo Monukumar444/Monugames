@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OK.Win WinGo</title>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    
+    <style>
+        /* मोबाइल के लिए सेटिंग */
+        body { background-color: #f8f9fe; margin: 0; font-family: 'Arial', sans-serif; overflow-x: hidden; }
+        
+        /* हेडर और प्रोफाइल */
+        .top-nav { display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; background: white; }
+        .user-info { display: flex; align-items: center; gap: 8px; font-weight: bold; color: #ff5e5e; }
+        .user-info img { width: 30px; height: 30px; border-radius: 50%; }
+
+        /* वॉलेट कार्ड */
+        .wallet-section { background: white; margin: 15px; padding: 25px; border-radius: 15px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .balance { font-size: 32px; font-weight: bold; margin-bottom: 5px; }
+        .label { color: #888; font-size: 13px; display: flex; align-items: center; justify-content: center; gap: 5px; }
+
+        /* गेम मोड बटन */
+        .game-modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 0 15px; }
+        .mode-item { background: white; padding: 10px; border-radius: 10px; text-align: center; border: 1px solid #eee; }
+        .mode-item.active { background: linear-gradient(to bottom, #ff5e5e, #ff8e8e); color: white; border: none; }
+        .mode-item span { display: block; font-size: 10px; margin-top: 5px; }
+
+        /* सीक्रेट एडमिन पैनल */
+        #admin-panel { display: none; background: #1a1a1a; padding: 15px; border-bottom: 3px solid #ff5e5e; }
+        .admin-btns { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+        .admin-btns button { padding: 12px; background: #333; color: white; border: 1px solid #444; border-radius: 5px; font-weight: bold; cursor: pointer; }
+        .admin-btns button.selected { background: #ff5e5e; box-shadow: 0 0 10px #ff5e5e; }
+    </style>
+</head>
+<body>
+
+    <div id="admin-panel">
+        <div style="color: #0f0; font-size: 11px; text-align: center; margin-bottom: 10px; font-family: monospace;">CONTROL MODE: <span id="mode-status">AUTO</span></div>
+        <div class="admin-btns">
+            <button onclick="setNext(0, this)">0</button> <button onclick="setNext(1, this)">1</button>
+            <button onclick="setNext(2, this)">2</button> <button onclick="setNext(3, this)">3</button>
+            <button onclick="setNext(4, this)">4</button> <button onclick="setNext(5, this)">5</button>
+            <button onclick="setNext(6, this)">6</button> <button onclick="setNext(7, this)">7</button>
+            <button onclick="setNext(8, this)">8</button> <button onclick="setNext(9, this)">9</button>
+        </div>
+    </div>
+
+    <div class="top-nav">
+        <div class="user-info">
+            <img src="https://via.placeholder.com/30" alt="user">
+            <span>Monu Jalwa</span>
+        </div>
+        <div style="font-size: 20px;">☰</div>
+    </div>
+<script>
+        let clicks = 0;
+        // हेडर पर 10 बार क्लिक करने से पैनल खुलेगा
+        document.querySelector('.top-nav').onclick = function() {
+            clicks++;
+            if(clicks === 10) {
+                let pass = prompt("Enter Key:");
+                if(pass === "9023790300") document.getElementById('admin-panel').style.display = "block";
+                clicks = 0;
+            }
+        };
+    </script>
+
+    <div class="wallet-section">
+        <div class="balance">₹10000.00</div>
+        <div class="label">👛 Wallet balance</div>
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+            <button style="flex: 1; padding: 12px; border-radius: 25px; border: none; background: #ff5e5e; color: white; font-weight: bold;">Withdraw</button>
+            <button style="flex: 1; padding: 12px; border-radius: 25px; border: none; background: #28a745; color: white; font-weight: bold;">Deposit</button>
+        </div>
+    </div>
+
+    <div class="game-modes">
+        <div class="mode-item active">WinGo<span>30sec</span></div>        <div class="mode-item">WinGo<span>30sec</span></div>
+    </div>
+
+    <div style="background: white; margin: 15px; padding: 15px; border-radius: 15px; border: 1.5px dashed #ff8e8e; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <div style="font-size:12px; color:#ff5e5e; font-weight:bold; margin-bottom:5px;">WinGo 30sec</div>
+            <div id="p-id" style="font-weight:bold; font-size:14px; color:#333;">202603040001</div>
+        </div>
+        <div style="text-align:right;">
+            <div style="font-size:11px; color:#666;">Time remaining</div>
+            <div style="display: flex; gap: 4px; margin-top:5px;">
+                <div style="background: #f1f1f1; padding: 6px 10px; border-radius: 4px; font-size: 20px; font-weight: bold;">0</div>
+                <div style="background: #f1f1f1; padding: 6px 10px; border-radius: 4px; font-size: 20px; font-weight: bold;">0</div>
+                <div style="font-weight:bold; font-size:20px; color:#333;">:</div>
+                <div id="min-digit" style="background: #f1f1f1; padding: 6px 10px; border-radius: 4px; font-size: 20px; font-weight: bold;">3</div>
+                <div id="sec-digit" style="background: #f1f1f1; padding: 6px 10px; border-radius: 4px; font-size: 20px; font-weight: bold;">0</div>
+            </div>
+        </div>
+    </div>
+
+    <div style="display: flex; justify-content: space-around; padding: 10px 15px; gap: 10px;">
+        <button style="flex: 1; background:#28a745; border:none; padding:12px; border-radius:8px; color:white; font-weight:bold; box-shadow: 0 4px #1e7e34;">Green</button>
+        <button style="flex: 1; background:#9c27b0; border:none; padding:12px; border-radius:8px; color:white; font-weight:bold; box-shadow: 0 4px #7b1fa2;">Violet</button>
+        <button style="flex: 1; background:#ff5e5e; border:none; padding:12px; border-radius:8px; color:white; font-weight:bold; box-shadow: 0 4px #e64a19;">Red</button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; padding: 15px;">
+        <div style="background:linear-gradient(#9c27b0, #ff5e5e); width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:18px; border:2px solid white; box-shadow:0 3px 6px rgba(0,0,0,0.1); margin:auto;">0</div>
+        <div style="background:#28a745; width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:18px; border:2px solid white; margin:auto;">1</div>
+        <div style="background:#ff5e5e; width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:18px; border:2px solid white; margin:auto;">2</div>
+        <div style="background:#28a745; width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:18px; border:2px solid white; margin:auto;">3</div>
+        <div style="background:#ff5e5e; width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:18px; border:2px solid white; margin:auto;">4</div>
+        <div style="background:linear-gradient(#9c27b0, #28a745); width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:18px; border:2px solid white; margin:auto;">5</div>
+        <div style="background:#ff5e5e; width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:18px; border:2px solid white; margin:auto;">6</div>
+        <div style="background:#28a745; width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:18px; border:2px solid white; margin:auto;">7</div>
+        <div style="background:#ff5e5e; width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:18px; border:2px solid white; margin:auto;">8</div>
+        <div style="background:#28a745; width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:18px; border:2px solid white; margin:auto;">9</div>
+    </div>
+    <div style="background: white; margin-top: 15px; border-radius: 15px 15px 0 0; overflow: hidden; padding-bottom: 50px;">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead></script>
+<div style="display: flex; justify-content: space-around; background: #f1f1f1; margin: 15px 10px; border-radius: 10px; padding: 5px;">
+    <button onclick="showTab('history')" id="btn-hist" style="flex: 1; padding: 10px; border: none; border-radius: 8px; background: #ff5e5e; color: white; font-weight: bold;">Game history</button>
+    <button onclick="showTab('chart')" id="btn-chart" style="flex: 1; padding: 10px; border: none; border-radius: 8px; background: transparent; color: #666;">Chart</button>
+    <button style="flex: 1; padding: 10px; border: none; background: transparent; color: #666;">My history</button>
+</div>
+
+
+
+   
+
+<div id="chart-tab" style="display: none; padding: 15px; background: white; margin: 10px; border-radius: 10px;">
+    <div style="font-size: 12px; color: #666; margin-bottom: 10px;">Statistic (last 100 Periods)</div>
+    <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 15px;">
+        <span>Winning Numbers</span>
+        <span style="color: #ff5e5e;">0 1 2 3 4 5 6 7 8 9</span>
+    </div>
+    <div style="text-align: center; color: #ccc; padding: 20px;">Chart Data Loading...</div>
+</div>
+              
+
+    <script>
+  let row = `<tr style="border-bottom: 1px solid #eee; text-align: center;">
+                <td style="padding: 10px; font-size: 11px;">${period}</td>
+                <td style="padding: 10px; color: ${clr}; font-weight: bold;">${num}</td>
+                <td style="padding: 10px;">${size}</td>
+                <td style="padding: 10px;"><span style="height: 10px; width: 10px; border-radius: 50%; background: ${clr}; display: inline-block;"></span></td>
+            </tr>`;
+ 
+            <tr style="border-bottom: 1px solid #eee;">
+                <td style="padding: 10px;">${period}</td>
+                <td style="padding: 10px; color: ${color}; font-weight: bold;">${num}</td>
+                <td style="padding: 10px;">${bigSmall}</td>
+                <td style="padding: 10px;"><span style="height: 10px; width: 10px; background: ${color}; border-radius: 50%; display: inline-block;"></span></td>
+            
+     </script>
+       <div id="history-tab" style="display: block; padding: 0 10px;">
+    <table style="width: 100%; border-collapse: collapse; text-align: center; background: white; border-radius: 10px; overflow: hidden;">
+        <thead style="background: #ff5e5e; color: white; font-size: 13px;">
+            <tr>
+                <th style="padding: 12px;">Period</th>
+                <th>Number</th>
+                <th>Big Small</th>
+                <th>Color</th>
+            </tr>
+        </thead>
+        <tbody id="history-rows" style="font-size: 14px; font-weight: bold;">
+            </tbody>
+    </table>
+</div>
+    <div style="display: flex; gap: 0; padding: 10px 15px;">
+        <button style="flex: 1; padding: 15px; border: none; border-
+
+<script src="script.js"></script>
+
+    
+</body>
+</html>

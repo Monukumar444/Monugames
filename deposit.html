@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deposit Money</title>
+    <link rel="stylesheet" href="deposit_style.css"> </head>
+<body>
+    <div class="deposit-container">
+        <div class="header">Recharge</div>
+        
+        <div class="balance-card">
+            <p>Available Balance</p>
+            <h1 id="user-balance">₹0.00</h1>
+        </div>
+
+        <div class="amount-section">
+            <p>Select Amount:</p>
+            <div class="amount-grid">
+                <button onclick="selectAmount(100)">₹100</button>
+                <button onclick="selectAmount(200)">₹200</button>
+                <button onclick="selectAmount(500)">₹500</button>
+                <button onclick="selectAmount(1000)">₹1000</button>
+            </div>
+        </div>
+
+        <div id="qr-area" style="display:none; text-align:center; margin-top:20px;">
+            <p>Scan this QR to Pay:</p>
+            <div id="qr-code"></div>
+            <h2 id="display-amount" style="color:#ff5e5e;"></h2>
+        </div>
+
+        <div id="utr-section" style="display:none; margin-top:20px;">
+            <p>Enter 12-digit UTR/Ref Number:</p>
+            <input type="text" id="utr-input" placeholder="0000 0000 0000">
+            <button class="submit-btn" onclick="submitPayment()">Submit Payment</button>
+        </div>
+    </div>
+
+    <script src="deposit_script.js"></script> </body>
+</html>
